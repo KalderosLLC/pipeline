@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  data-loader:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: covered_entities_loader
+    volumes:
+      - .:/app/data
+      - sqlite_data:/app/database
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_PATH=/app/database/covered_entities.db
+      - JSON_FILE=/app/data/COVERED_ENTITIES_DAILY_EXPORT.JSON
+
+  sqlite-browser:
+    image: coleifer/sqlite-web:latest
+    container_name: sqlite_browser
+    ports:
+      - "1001:1001"
+    volumes:
+      - sqlite_data:/app:ro
+    environment:
+      - SQLITE_DATABASE=/app/covered_entities.db
+    command: sqlite_web --host 0.0.0.0 --port 1001 /app/covered_entities.db
+    depends_on:
+      - data-loader
+
+volumes:
+  sqlite_data:
